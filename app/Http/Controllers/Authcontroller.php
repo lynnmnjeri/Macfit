@@ -17,8 +17,12 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name'=>'required|string|max:40',
             'email'=>'required|email|unique:users,email',
-            'password'=>'required|string|min:4|max:15|confirmed',
+            'password'=>'required|string|min:4|max:15',
             'user_image'=>'nullable|image|mimes:jpeg,png,jpg',
+            'phoneNumber'=>'nullable|string',
+            'gender'=>'nullable|string',
+            'dob'=>'nullable|string',
+            'gymLocation'=>'nullable|string',
         ]);
 
         if($request->role_id){
@@ -33,7 +37,11 @@ class AuthController extends Controller
         $user->email = $validated['email'];
         $user->role_id = $role_id;
         $user->password = Hash::make($validated['password']);
-
+        $user->is_active = true;//to delete later
+        $user->phoneNumber = $validated['phoneNumber'];
+        $user->gender = $validated['gender'];
+        $user->dob = $validated['dob'];
+        $user->gymLocation = $validated['gymLocation'];
 
         if($request->hasFile('user_image')){
             $filename = $request->file('user_image')->store('users' ,'public');
@@ -47,22 +55,29 @@ class AuthController extends Controller
         $user->save();
 
         
-        $signedUrl = URL::temporarySignedRoute(
-          'verification.verify',
-          now()->addMinutes(60),
-          [
-            'id'=>$user->id,
-            'hash'=>sha1($user->email)
-          ]
-    );
+//         $signedUrl = URL::temporarySignedRoute(
+//           'verification.verify',
+//           now()->addMinutes(60),
+//           [
+//             'id'=>$user->id,
+//             'hash'=>sha1($user->email)
+//           ]
+//    );
 
-    $user->notify(new VerifyEmailNotification($signedUrl));
+  //  $user->notify(new VerifyEmailNotification($signedUrl));
 
-    return response()->json([
-        'message'=>'Verification Email resent successfully.'
-    ], 200);
+   // return response()->json([
+    //    'message'=>'Verification Email resent successfully.'
+   // ], 200);
+
+   $token = $user->createToken('auth-token')->plainTextToken;
+            return response()->json([
+                'message'=> 'Registration Successful!',
+                'user' => $user,
+                'token' => $token,
+            ], 201);
   
-  }  
+ }  
        catch(\Exception $exception){
         return response()->json([
             'error'=>"Registration Failed!",
@@ -89,13 +104,11 @@ class AuthController extends Controller
     ],403);
  }
                                                                                                                                                                                                                                                                                                                                   
-            $token = $user->createToken("auth-token")->plainTextToken;
-
+            $token = $user->createToken('auth-token')->plainTextToken;
             return response()->json([
-                'message'=>'Login Successful!',
-                'token'=>$token,
-                'user'=>$user,
-                'abilities'=>$user->abilities(),
+                'message'=> 'Registration Successful!',
+                'user' => $user,
+                'token' => $token,
             ], 201);
     }
 

@@ -11,6 +11,7 @@ use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\GymController;
 use App\Http\Controllers\ResendEmailVerificationController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\VerifyEmailController;
 use App\Models\Category;
 use App\Models\Equipment;
@@ -20,6 +21,7 @@ use App\Models\Equipment;
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
+Route::get('/getRoles', [RoleController::class, 'readAllRoles']);
 //Email Verification
 Route::get('/email/verify/{id}/{hash}', [VerifyEmailController::class, 'verify'])
     ->name('verification.verify')
@@ -36,7 +38,7 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::post('/logout',[AuthController::class, 'logout']);
 
 Route::post('/saveRole', [RoleController::class, 'createRole']);
-Route::get('/getRoles', [RoleController::class, 'readAllRoles']);
+
 Route::get('/getRole/{id}', [RoleController::class, 'readRole']);
 Route::post('/updateRole/{id}', [RoleController::class, 'updateRole']);
 Route::delete('/deleteRole/{id}', [RoleController::class, 'deleteRole']);
@@ -77,5 +79,6 @@ Route::get('/getSubscription/{id}', [SubscriptionController::class, 'readSubscri
 Route::post('/updateSubscription/{id}', [SubscriptionController::class, 'updateSubscription']);
 Route::delete('/deleteSubscription/{id}', [SubscriptionController::class, 'deleteSubscription']);
 
+Route::resource('users' , UserController::class);
 
 });
